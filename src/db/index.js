@@ -124,6 +124,7 @@ async function initTables() {
       made_at DATETIME,
       valid_from DATE NOT NULL,
       valid_to DATE NOT NULL,
+      config_version INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (application_id) REFERENCES applications(id),
@@ -141,6 +142,7 @@ async function initTables() {
       result TEXT NOT NULL CHECK(result IN ('success','failed')),
       reject_reason TEXT,
       error_code INTEGER,
+      config_version INTEGER DEFAULT 0,
       timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (certificate_id) REFERENCES certificates(id),
       FOREIGN KEY (operator_id) REFERENCES users(id)
@@ -159,6 +161,7 @@ async function initTables() {
       comment TEXT,
       ip_address TEXT,
       user_agent TEXT,
+      config_version INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (operator_id) REFERENCES users(id)
     );

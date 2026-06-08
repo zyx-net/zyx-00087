@@ -144,13 +144,12 @@ Authorization: Bearer <token>
 
 ### 3.1 主办方审批通过
 ```bash
-# Request
-POST /api/approvals
+# Request (:id 替换为实际申请ID)
+PUT /api/approvals/:id
 Content-Type: application/json
 Authorization: Bearer <organizer_token>
 
 {
-  "application_id": 1,
   "status": "approved",
   "comment": "资料齐全，同意发证"
 }
@@ -725,7 +724,7 @@ id_card,certificate_no,content,operator_name
 
 ## 10. 边界场景错误示例
 
-### 9.1 重复身份证申请
+### 10.1 重复身份证申请
 ```bash
 # Request (身份证 310101199001011234 已存在有效证件)
 POST /api/applications

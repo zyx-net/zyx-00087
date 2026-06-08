@@ -4,7 +4,7 @@ const { get, all, prepare } = require('../db');
 const { sendSuccess, sendError } = require('../utils/response');
 const { authenticate, requireRoles } = require('../middleware/auth');
 const { logAudit, logCertificateStatusChange } = require('../utils/audit');
-const { getVenues } = require('../utils/config-loader');
+const { getVenues, getConfigVersion } = require('../utils/config-loader');
 
 const router = express.Router();
 
@@ -44,10 +44,20 @@ router.post('/make', authenticate, requireRoles('cardmaker'), async (req, res) =
     }
 
     const venues = await getVenues();
+    const configVersion = await getConfigVersion('venues');
     const timeSlots = JSON.parse(application.time_slot_ids);
-    const slotDates = timeSlots.map(id => venues.timeSlots.find(s => s.id === id)?.date).filter(Boolean);
-    const validFrom = slotDates.sort()[0] || new Date().toISOString().slice(0, 10);
-    const validTo = slotDates.sort().reverse()[0] || new Date().toISOString().slice(0, 10);
+    
+    const invalidSlots = timeSlots.filter(id => !venues.timeSlots.find(s => s.id === id));
+    if (invalidSlots.length > 0) {
+      return sendError(res, 'TIME_SLOT_INVALID', { 
+        message: `时段不存在或已过期: ${invalidSlots.join(', ')}`,
+        invalid_slots: invalidSlots 
+      });
+    }
+    
+    const slotDates = timeSlots.map(id => venues.timeSlots.find(s => s.id === id).date);
+    const validFrom = slotDates.sort()[0];
+    const validTo = slotDates.sort().reverse()[0];
 
     const certRole = application.applicant_type === 'exhibitor_staff' ? 'exhibitor' : 'visitor';
 
@@ -57,8 +67,8 @@ router.post('/make', authenticate, requireRoles('cardmaker'), async (req, res) =
       INSERT INTO certificates (
         certificate_no, application_id, name, id_card, phone, role,
         company, exhibitor_id, time_slot_ids, zone_ids, status,
-        made_by, made_at, valid_from, valid_to
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, CURRENT_TIMESTAMP, ?, ?)
+        made_by, made_at, valid_from, valid_to, config_version
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, CURRENT_TIMESTAMP, ?, ?, ?)
     `);
 
     const result = await stmt.run(
@@ -74,7 +84,8 @@ router.post('/make', authenticate, requireRoles('cardmaker'), async (req, res) =
       application.zone_ids,
       req.user.id,
       validFrom,
-      validTo
+      validTo,
+      configVersion
     );
 
     const certificate = await get('SELECT * FROM certificates WHERE id = ?', [result.lastID]);
@@ -86,8 +97,9 @@ router.post('/make', authenticate, requireRoles('cardmaker'), async (req, res) =
       result.lastID,
       null,
       certificate,
-      `制证完成: ${application.name} (${certNo})`,
-      req
+      `制证完成: ${application.name} (${certNo}) (规则版本: v${configVersion})`,
+      req,
+      configVersion
     );
 
     await logCertificateStatusChange(
@@ -104,7 +116,8 @@ router.post('/make', authenticate, requireRoles('cardmaker'), async (req, res) =
       status: certificate.status,
       name: certificate.name,
       valid_from: certificate.valid_from,
-      valid_to: certificate.valid_to
+      valid_to: certificate.valid_to,
+      config_version: configVersion
     }, '制证完成');
   } catch (err) {
     console.error('Make certificate error:', err);

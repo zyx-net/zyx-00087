@@ -101,19 +101,19 @@ npm start
 | 申请 | `/api/applications` | POST | 公开 | 提交证件申请 |
 | 申请 | `/api/applications` | GET | 已登录 | 查询申请列表 |
 | 申请 | `/api/applications/:id` | GET | 已登录 | 查询申请详情 |
-| 审批 | `/api/approvals` | POST | 主办方/展商 | 审批申请 |
+| 审批 | `/api/approvals/:id` | PUT | 主办方/展商 | 审批申请 |
 | 制证 | `/api/certificates/make` | POST | 制证员 | 制作证件 |
 | 证件 | `/api/certificates` | GET | 已登录 | 查询证件列表 |
 | 证件 | `/api/certificates/:id` | GET | 已登录 | 查询证件详情 |
-| 证件 | `/api/certificates/:id/lost` | POST | 主办方 | 挂失证件 |
-| 证件 | `/api/certificates/:id/freeze` | POST | 主办方/安保 | 冻结证件 |
-| 证件 | `/api/certificates/:id/reactivate` | POST | 主办方 | 恢复证件 |
-| 出入 | `/api/access/check-in` | POST | 安保 | 入场刷证 |
-| 出入 | `/api/access/check-out` | POST | 安保 | 离场刷证 |
+| 证件 | `/api/certificates/:id/lost` | PUT | 主办方 | 挂失证件 |
+| 证件 | `/api/certificates/:id/freeze` | PUT | 主办方/安保 | 冻结证件 |
+| 证件 | `/api/certificates/:id/restore` | PUT | 主办方 | 恢复证件 |
+| 出入 | `/api/access/entry` | POST | 安保 | 入场刷证 |
+| 出入 | `/api/access/exit` | POST | 安保 | 离场刷证 |
 | 出入 | `/api/access/records` | GET | 已登录 | 查询刷入记录 |
 | 审计 | `/api/audit/logs` | GET | 主办方 | 查询审计日志 |
 | 审计 | `/api/audit/exceptions` | GET | 主办方 | 查询异常清单 |
-| 审计 | `/api/audit/export/exceptions` | GET | 主办方 | 导出异常清单CSV |
+| 审计 | `/api/audit/export-anomalies` | GET | 主办方 | 导出异常清单CSV |
 | 配置 | `/api/config/venues` | GET | 公开 | 查询场馆时段 |
 | 配置 | `/api/config/zones` | GET | 公开 | 查询展区配置 |
 | 配置 | `/api/config/reload` | POST | 主办方 | 热加载配置 |
@@ -307,6 +307,12 @@ curl -X GET http://localhost:3000/api/audit/logs?page=1&pageSize=10 \
 | 非预约时段入场 | 拒绝入场 | 50002 |
 | 挂失后恢复 | 状态变为active，历史保留 | 0 |
 | 服务重启 | 所有数据完整一致 | - |
+| 备注批量导入 | 成功导入CSV中的备注 | 0 |
+| 备注单条追加 | 成功添加单条备注 | 0 |
+| 备注重复导入 | 同一证件当日相同备注自动跳过 | 60001 |
+| 备注查询 | 可按身份证/证件号筛选 | 0 |
+| 备注在导出报告中显示 | CSV导出包含用户备注列 | 0 |
+| 备注重启持久化 | 服务重启后备注仍然存在 | - |
 
 ## 📝 License
 

@@ -4,6 +4,7 @@ const { get, prepare } = require('../db');
 const { sendSuccess, sendError } = require('../utils/response');
 const { authenticate, requireRoles } = require('../middleware/auth');
 const { logAudit } = require('../utils/audit');
+const { getConfigVersion } = require('../utils/config-loader');
 
 const router = express.Router();
 
@@ -18,6 +19,9 @@ router.put('/:id', authenticate, requireRoles('organizer', 'exhibitor'), async (
     if (error) {
       return sendError(res, 'PARAM_MISSING', error.details[0].message);
     }
+
+    const configVersion = await getConfigVersion('venues');
+    const zonesConfigVersion = await getConfigVersion('zones');
 
     const applicationId = parseInt(req.params.id);
     if (isNaN(applicationId)) {
@@ -66,8 +70,9 @@ router.put('/:id', authenticate, requireRoles('organizer', 'exhibitor'), async (
       applicationId,
       beforeState,
       updatedApp,
-      `申请${value.status === 'approved' ? '通过' : '拒绝'}: ${application.name}`,
-      req
+      `申请${value.status === 'approved' ? '通过' : '拒绝'}: ${application.name} (规则版本: v${configVersion})`,
+      req,
+      configVersion
     );
 
     sendSuccess(res, {

@@ -1,13 +1,13 @@
 const { prepare } = require('../db');
 
-async function logAudit(operator, operationType, targetType, targetId, beforeState, afterState, comment, req) {
+async function logAudit(operator, operationType, targetType, targetId, beforeState, afterState, comment, req, configVersion = 0) {
   const stmt = prepare(`
     INSERT INTO audit_logs (
       operator_id, operator_name, operator_role,
       operation_type, target_type, target_id,
       before_state, after_state, comment,
-      ip_address, user_agent
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ip_address, user_agent, config_version
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const ip = req?.ip || req?.connection?.remoteAddress || 'unknown';
@@ -24,7 +24,8 @@ async function logAudit(operator, operationType, targetType, targetId, beforeSta
     typeof afterState === 'string' ? afterState : JSON.stringify(afterState || null),
     comment,
     ip,
-    ua
+    ua,
+    configVersion
   );
 }
 
