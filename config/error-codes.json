@@ -18,5 +18,7 @@
   "AUTH_EXHIBITOR_UNAUTHORIZED": { "code": 40004, "message": "展商越权审批非本公司申请", "httpStatus": 403 },
   "ZONE_ACCESS_DENIED": { "code": 50001, "message": "无权进入该区域", "httpStatus": 403 },
   "TIME_SLOT_INVALID": { "code": 50002, "message": "不在有效入场时段", "httpStatus": 403 },
+  "TIME_SLOT_EXPIRED": { "code": 50003, "message": "入场时段已过期", "httpStatus": 403 },
+  "REMARK_DUPLICATE": { "code": 60001, "message": "同一证件今日已存在相同备注", "httpStatus": 400 },
   "INTERNAL_ERROR": { "code": 99999, "message": "服务器内部错误", "httpStatus": 500 }
 }

@@ -43,6 +43,32 @@ router.get('/export-anomalies', authenticate, requireRoles('organizer'), async (
       ORDER BY last_check_in DESC
     `);
 
+    const allIdCards = [...new Set([
+      ...failedAccess.map(r => r.id_card),
+      ...abnormalCerts.map(c => c.id_card),
+      ...stillInside.map(c => c.id_card)
+    ])].filter(Boolean);
+
+    const remarksMap = {};
+    if (allIdCards.length > 0) {
+      const placeholders = allIdCards.map(() => '?').join(',');
+      const remarks = await all(`
+        SELECT id_card, content, operator_name, created_at
+        FROM remarks
+        WHERE id_card IN (${placeholders})
+        ORDER BY created_at DESC
+      `, allIdCards);
+      remarks.forEach(r => {
+        if (!remarksMap[r.id_card]) remarksMap[r.id_card] = [];
+        remarksMap[r.id_card].push(r);
+      });
+    }
+
+    const getRemarksText = (idCard) => {
+      if (!idCard || !remarksMap[idCard]) return '';
+      return remarksMap[idCard].map(r => `[${r.created_at.slice(0, 16)}] ${r.operator_name || '系统'}: ${r.content}`).join('; ');
+    };
+
     const exportDir = appConfig.exportPath;
     if (!fs.existsSync(exportDir)) {
       fs.mkdirSync(exportDir, { recursive: true });
@@ -66,7 +92,8 @@ router.get('/export-anomalies', authenticate, requireRoles('organizer'), async (
           { id: 'gate', title: '闸口' },
           { id: 'error_code', title: '错误码' },
           { id: 'reject_reason', title: '拒绝原因' },
-          { id: 'note', title: '备注' }
+          { id: 'note', title: '系统备注' },
+          { id: 'user_remarks', title: '用户备注' }
         ]
       });
 
@@ -84,7 +111,8 @@ router.get('/export-anomalies', authenticate, requireRoles('organizer'), async (
           gate: r.gate_no || '',
           error_code: r.error_code || '',
           reject_reason: r.reject_reason || '',
-          note: `操作: ${r.operation_type === 'entry' ? '入场' : '离场'}`
+          note: `操作: ${r.operation_type === 'entry' ? '入场' : '离场'}`,
+          user_remarks: getRemarksText(r.id_card)
         });
       });
 
@@ -100,7 +128,8 @@ router.get('/export-anomalies', authenticate, requireRoles('organizer'), async (
           gate: '',
           error_code: '',
           reject_reason: '',
-          note: c.status === 'frozen' ? '已冻结' : '已挂失'
+          note: c.status === 'frozen' ? '已冻结' : '已挂失',
+          user_remarks: getRemarksText(c.id_card)
         });
       });
 
@@ -116,7 +145,8 @@ router.get('/export-anomalies', authenticate, requireRoles('organizer'), async (
           gate: '',
           error_code: '',
           reject_reason: '',
-          note: `入场时间: ${c.last_check_in}`
+          note: `入场时间: ${c.last_check_in}`,
+          user_remarks: getRemarksText(c.id_card)
         });
       });
 
@@ -244,6 +274,32 @@ router.get('/exceptions', authenticate, requireRoles('organizer'), async (req, r
       ORDER BY last_check_in DESC
     `);
 
+    const allIdCards = [...new Set([
+      ...failedAccess.map(r => r.id_card),
+      ...abnormalCerts.map(c => c.id_card),
+      ...stillInside.map(c => c.id_card)
+    ])].filter(Boolean);
+
+    const remarksMap = {};
+    if (allIdCards.length > 0) {
+      const placeholders = allIdCards.map(() => '?').join(',');
+      const remarks = await all(`
+        SELECT id_card, content, operator_name, created_at
+        FROM remarks
+        WHERE id_card IN (${placeholders})
+        ORDER BY created_at DESC
+      `, allIdCards);
+      remarks.forEach(r => {
+        if (!remarksMap[r.id_card]) remarksMap[r.id_card] = [];
+        remarksMap[r.id_card].push(r);
+      });
+    }
+
+    const getRemarksText = (idCard) => {
+      if (!idCard || !remarksMap[idCard]) return '';
+      return remarksMap[idCard].map(r => `[${r.created_at.slice(0, 16)}] ${r.operator_name || '系统'}: ${r.content}`).join('; ');
+    };
+
     let exceptions = [];
 
     if (!type || type === 'access_denied') {
@@ -258,7 +314,9 @@ router.get('/exceptions', authenticate, requireRoles('organizer'), async (req, r
         zone: r.zone_id,
         gate: r.gate_no,
         error_code: r.error_code,
-        reject_reason: r.reject_reason
+        reject_reason: r.reject_reason,
+        remarks: remarksMap[r.id_card] || [],
+        remarks_text: getRemarksText(r.id_card)
       })));
     }
 
@@ -271,7 +329,9 @@ router.get('/exceptions', authenticate, requireRoles('organizer'), async (req, r
         id_card: c.id_card,
         role: c.role,
         status: c.status,
-        note: c.status === 'frozen' ? '已冻结' : '已挂失'
+        note: c.status === 'frozen' ? '已冻结' : '已挂失',
+        remarks: remarksMap[c.id_card] || [],
+        remarks_text: getRemarksText(c.id_card)
       })));
     }
 
@@ -284,7 +344,9 @@ router.get('/exceptions', authenticate, requireRoles('organizer'), async (req, r
         id_card: c.id_card,
         role: c.role,
         check_in_time: c.last_check_in,
-        note: '未正常离场'
+        note: '未正常离场',
+        remarks: remarksMap[c.id_card] || [],
+        remarks_text: getRemarksText(c.id_card)
       })));
     }
 
@@ -339,6 +401,32 @@ router.get('/export/exceptions', authenticate, requireRoles('organizer'), async 
       ORDER BY last_check_in DESC
     `);
 
+    const allIdCards = [...new Set([
+      ...failedAccess.map(r => r.id_card),
+      ...abnormalCerts.map(c => c.id_card),
+      ...stillInside.map(c => c.id_card)
+    ])].filter(Boolean);
+
+    const remarksMap = {};
+    if (allIdCards.length > 0) {
+      const placeholders = allIdCards.map(() => '?').join(',');
+      const remarks = await all(`
+        SELECT id_card, content, operator_name, created_at
+        FROM remarks
+        WHERE id_card IN (${placeholders})
+        ORDER BY created_at DESC
+      `, allIdCards);
+      remarks.forEach(r => {
+        if (!remarksMap[r.id_card]) remarksMap[r.id_card] = [];
+        remarksMap[r.id_card].push(r);
+      });
+    }
+
+    const getRemarksText = (idCard) => {
+      if (!idCard || !remarksMap[idCard]) return '';
+      return remarksMap[idCard].map(r => `[${r.created_at.slice(0, 16)}] ${r.operator_name || '系统'}: ${r.content}`).join('; ');
+    };
+
     const exportDir = appConfig.exportPath;
     if (!fs.existsSync(exportDir)) {
       fs.mkdirSync(exportDir, { recursive: true });
@@ -362,7 +450,8 @@ router.get('/export/exceptions', authenticate, requireRoles('organizer'), async 
           { id: 'gate', title: '闸口' },
           { id: 'error_code', title: '错误码' },
           { id: 'reject_reason', title: '拒绝原因' },
-          { id: 'note', title: '备注' }
+          { id: 'note', title: '系统备注' },
+          { id: 'user_remarks', title: '用户备注' }
         ]
       });
 
@@ -380,7 +469,8 @@ router.get('/export/exceptions', authenticate, requireRoles('organizer'), async 
           gate: r.gate_no || '',
           error_code: r.error_code || '',
           reject_reason: r.reject_reason || '',
-          note: `操作: ${r.operation_type === 'check_in' ? '入场' : '离场'}`
+          note: `操作: ${r.operation_type === 'check_in' ? '入场' : '离场'}`,
+          user_remarks: getRemarksText(r.id_card)
         });
       });
 
@@ -396,7 +486,8 @@ router.get('/export/exceptions', authenticate, requireRoles('organizer'), async 
           gate: '',
           error_code: '',
           reject_reason: '',
-          note: c.status === 'frozen' ? '已冻结' : '已挂失'
+          note: c.status === 'frozen' ? '已冻结' : '已挂失',
+          user_remarks: getRemarksText(c.id_card)
         });
       });
 
@@ -412,7 +503,8 @@ router.get('/export/exceptions', authenticate, requireRoles('organizer'), async 
           gate: '',
           error_code: '',
           reject_reason: '',
-          note: `入场时间: ${c.last_check_in}`
+          note: `入场时间: ${c.last_check_in}`,
+          user_remarks: getRemarksText(c.id_card)
         });
       });
 

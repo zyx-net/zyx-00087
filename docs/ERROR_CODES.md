@@ -39,6 +39,8 @@
 | **40004** | AUTH_EXHIBITOR_UNAUTHORIZED | 403 | 展商越权审批非本公司申请 | 展商审批其他公司申请 |
 | **50001** | ZONE_ACCESS_DENIED | 403 | 无权进入该区域 | 角色/展商无区域权限 |
 | **50002** | TIME_SLOT_INVALID | 403 | 不在有效入场时段 | 非预约时段入场 |
+| **50003** | TIME_SLOT_EXPIRED | 403 | 入场时段已过期 | 过期时段入场 |
+| **60001** | REMARK_DUPLICATE | 400 | 同一证件今日已存在相同备注 | 重复添加相同备注 |
 | **99999** | INTERNAL_ERROR | 500 | 服务器内部错误 | 未捕获的异常 |
 
 ---
@@ -229,18 +231,28 @@
 ---
 
 #### 50002 TIME_SLOT_INVALID
-**触发场景**: 不在预约时段内入场
+**触发场景**: 时段不在证件授权范围内
 ```json
 {
   "code": 50002,
   "message": "不在有效入场时段",
-  "details": { "allowed_slots": ["SLOT-001", "SLOT-003"] }
+  "details": { "allowed_slots": ["SLOT-001", "SLOT-003"], "requested": "SLOT-005" }
 }
 ```
-**检查逻辑**:
-1. 检查当前日期是否与时段日期一致
-2. 检查当前时间是否在时段的 start_time 和 end_time 之间
-3. 检查证件的 time_slot_ids 是否包含当前时段
+**检查逻辑**: 检查请求的 `time_slot_id` 是否在证件的 `time_slot_ids` 数组中
+
+---
+
+#### 50003 TIME_SLOT_EXPIRED
+**触发场景**: 时段日期已过期
+```json
+{
+  "code": 50003,
+  "message": "入场时段已过期",
+  "details": { "slot_id": "SLOT-001" }
+}
+```
+**检查逻辑**: 当前时间 > 时段日期 + 结束时间（如 SLOT-001 是 2024-06-15 12:00，2026 年请求则过期）
 
 ---
 

@@ -9,7 +9,7 @@ if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }
 
-const db = new sqlite3.Database(appConfig.dbPath);
+const db = new sqlite3.Database(path.resolve(appConfig.dbPath));
 
 function run(sql, params = []) {
   return new Promise((resolve, reject) => {
@@ -185,6 +185,20 @@ async function initTables() {
       FOREIGN KEY (operator_id) REFERENCES users(id)
     );
 
+    CREATE TABLE IF NOT EXISTS remarks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      certificate_id INTEGER,
+      certificate_no TEXT,
+      id_card TEXT,
+      content TEXT NOT NULL,
+      operator_id INTEGER,
+      operator_name TEXT,
+      source TEXT NOT NULL DEFAULT 'manual' CHECK(source IN ('manual','import','api')),
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (certificate_id) REFERENCES certificates(id),
+      FOREIGN KEY (operator_id) REFERENCES users(id)
+    );
+
     CREATE INDEX IF NOT EXISTS idx_certificates_id_card ON certificates(id_card);
     CREATE INDEX IF NOT EXISTS idx_certificates_status ON certificates(status);
     CREATE INDEX IF NOT EXISTS idx_access_records_cert ON access_records(certificate_id);
@@ -192,6 +206,9 @@ async function initTables() {
     CREATE INDEX IF NOT EXISTS idx_audit_logs_target ON audit_logs(target_type, target_id);
     CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status);
     CREATE INDEX IF NOT EXISTS idx_cert_history_cert ON certificate_status_history(certificate_id);
+    CREATE INDEX IF NOT EXISTS idx_remarks_cert ON remarks(certificate_id);
+    CREATE INDEX IF NOT EXISTS idx_remarks_id_card ON remarks(id_card);
+    CREATE INDEX IF NOT EXISTS idx_remarks_time ON remarks(created_at);
   `);
 }
 

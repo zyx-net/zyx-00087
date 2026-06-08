@@ -8,6 +8,7 @@ const certificateRoutes = require('./routes/certificates');
 const accessRoutes = require('./routes/access');
 const auditRoutes = require('./routes/audit');
 const configRoutes = require('./routes/config');
+const remarkRoutes = require('./routes/remarks');
 
 const { errorHandler, notFoundHandler } = require('./middleware/error-handler');
 
@@ -40,6 +41,7 @@ app.use('/api/certificates', certificateRoutes);
 app.use('/api/access', accessRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/config', configRoutes);
+app.use('/api/remarks', remarkRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

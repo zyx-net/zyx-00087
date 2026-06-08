@@ -10,7 +10,8 @@
 - **展区规则引擎**: 基于角色和展商的区域访问控制
 - **完整审计记录**: 审批、刷入、拒绝原因全量记录，可查询可追溯
 - **数据持久化**: SQLite 文件数据库，服务重启数据不丢失
-- **异常清单导出**: CSV 格式，包含入场拒绝、异常证件、未离场人员
+- **异常清单导出**: CSV/HTML 格式，包含入场拒绝、异常证件、未离场人员和用户备注
+- **备注管理**: 支持 CLI 批量导入、单条追加、查询查看，备注自动关联到导出报告
 
 ## 🏗️ 技术栈
 
@@ -228,7 +229,7 @@ curl -X POST http://localhost:3000/api/approvals \
 
 ```bash
 # 1. 挂失证件
-curl -X POST http://localhost:3000/api/certificates/EXPO-20240615-1234/lost \
+curl -X PUT http://localhost:3000/api/certificates/EXPO-20240615-1234/lost \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <ORGANIZER_TOKEN>" \
   -d '{"reason": "用户报失"}'
@@ -239,7 +240,7 @@ curl -X GET http://localhost:3000/api/certificates/EXPO-20240615-1234 \
 # 预期: status_history 包含制证和挂失记录
 
 # 3. 恢复证件
-curl -X POST http://localhost:3000/api/certificates/EXPO-20240615-1234/reactivate \
+curl -X PUT http://localhost:3000/api/certificates/EXPO-20240615-1234/restore \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <ORGANIZER_TOKEN>" \
   -d '{"reason": "证件找回"}'

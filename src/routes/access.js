@@ -4,7 +4,7 @@ const { get, all, prepare } = require('../db');
 const { sendSuccess, sendError } = require('../utils/response');
 const { authenticate, requireRoles } = require('../middleware/auth');
 const { logAudit } = require('../utils/audit');
-const { isZoneAllowed, isTimeSlotValid } = require('../utils/config-loader');
+const { isZoneAllowed, isTimeSlotValid, isTimeSlotExpired } = require('../utils/config-loader');
 const errorCodes = require('../../config/error-codes.json');
 
 const router = express.Router();
@@ -94,12 +94,24 @@ router.post('/entry', authenticate, requireRoles('security'), async (req, res) =
       return sendError(res, 'ZONE_ACCESS_DENIED', { role: cert.role, zone: value.zone_id });
     }
 
+    const today = new Date().toISOString().slice(0, 10);
+    if (today < cert.valid_from || today > cert.valid_to) {
+      await recordAccess(cert, 'entry', value.zone_id, value.gate_no, req.user, 'failed',
+        `证件不在有效期内: ${cert.valid_from} ~ ${cert.valid_to}`, 'CERT_EXPIRED');
+      return sendError(res, 'CERT_EXPIRED', { valid_from: cert.valid_from, valid_to: cert.valid_to, today });
+    }
+
     const certSlots = JSON.parse(cert.time_slot_ids);
     const slotToCheck = value.time_slot_id || certSlots[0];
-    if (!(await isTimeSlotValid(slotToCheck)) && !certSlots.includes(slotToCheck)) {
+    if (!certSlots.includes(slotToCheck)) {
       await recordAccess(cert, 'entry', value.zone_id, value.gate_no, req.user, 'failed',
-        '不在有效入场时段', 'TIME_SLOT_INVALID');
+        `时段${slotToCheck}不在证件授权范围内`, 'TIME_SLOT_INVALID');
       return sendError(res, 'TIME_SLOT_INVALID', { allowed_slots: certSlots, requested: slotToCheck });
+    }
+    if (await isTimeSlotExpired(slotToCheck)) {
+      await recordAccess(cert, 'entry', value.zone_id, value.gate_no, req.user, 'failed',
+        `时段${slotToCheck}已过期`, 'TIME_SLOT_EXPIRED');
+      return sendError(res, 'TIME_SLOT_EXPIRED', { slot_id: slotToCheck });
     }
 
     await prepare(`

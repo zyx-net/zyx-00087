@@ -78,21 +78,20 @@ async function isTimeSlotValid(slotId) {
   const [startH, startM] = slot.startTime.split(':').map(Number);
   const [endH, endM] = slot.endTime.split(':').map(Number);
 
-  const slotDate = new Date(slot.date);
-  slotDate.setHours(0, 0, 0, 0);
+  const slotStart = new Date(`${slot.date}T${slot.startTime}:00`);
+  const slotEnd = new Date(`${slot.date}T${slot.endTime}:00`);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  return now >= slotStart && now <= slotEnd;
+}
 
-  if (slotDate.getTime() !== today.getTime()) {
-    return false;
-  }
+async function isTimeSlotExpired(slotId) {
+  const slot = await getTimeSlot(slotId);
+  if (!slot) return true;
 
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const startMinutes = startH * 60 + startM;
-  const endMinutes = endH * 60 + endM;
+  const now = new Date();
+  const slotEnd = new Date(`${slot.date}T${slot.endTime}:00`);
 
-  return nowMinutes >= startMinutes && nowMinutes <= endMinutes;
+  return now > slotEnd;
 }
 
 module.exports = {
@@ -103,5 +102,6 @@ module.exports = {
   getConfigVersion,
   isZoneAllowed,
   getTimeSlot,
-  isTimeSlotValid
+  isTimeSlotValid,
+  isTimeSlotExpired
 };

@@ -170,12 +170,11 @@ Authorization: Bearer <organizer_token>
 ### 3.2 展商审批（仅能审批本公司）
 ```bash
 # Request (exhibitor_001 审批 EXHIBITOR-001 的申请)
-POST /api/approvals
+PUT /api/approvals/2
 Content-Type: application/json
 Authorization: Bearer <exhibitor_001_token>
 
 {
-  "application_id": 2,
   "status": "approved",
   "comment": "本公司员工，同意"
 }
@@ -184,11 +183,10 @@ Authorization: Bearer <exhibitor_001_token>
 ### 3.3 展商越权审批（错误示例）
 ```bash
 # Request (exhibitor_001 试图审批 EXHIBITOR-002 的申请)
-POST /api/approvals
+PUT /api/approvals/3
 Authorization: Bearer <exhibitor_001_token>
 
 {
-  "application_id": 3,
   "status": "approved"
 }
 
@@ -207,11 +205,10 @@ Authorization: Bearer <exhibitor_001_token>
 ### 3.4 拒绝申请
 ```bash
 # Request
-POST /api/approvals
+PUT /api/approvals/4
 Authorization: Bearer <organizer_token>
 
 {
-  "application_id": 4,
   "status": "rejected",
   "comment": "身份证照片不清晰，请重新提交"
 }
@@ -602,7 +599,131 @@ Authorization: Bearer <organizer_token>
 
 ---
 
-## 9. 边界场景错误示例
+## 9. 备注管理接口
+
+### 9.1 查询备注列表
+```bash
+# Request
+GET /api/remarks
+Authorization: Bearer <token>
+
+# 可选查询参数: id_card, certificate_no, page, pageSize
+
+# Response (200 OK)
+{
+  "code": 0,
+  "message": "操作成功",
+  "data": {
+    "list": [
+      {
+        "id": 1,
+        "certificate_id": 1,
+        "certificate_no": "EXPO-20260608-0001",
+        "id_card": "310101199001011234",
+        "content": "访客张三有多次异常入场记录，需重点关注",
+        "operator_id": 1,
+        "operator_name": "系统管理员",
+        "source": "import",
+        "created_at": "2026-06-08T14:30:00.000Z",
+        "operator_username": "organizer_admin"
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "pageSize": 50
+  }
+}
+```
+
+### 9.2 追加单条备注
+```bash
+# Request
+POST /api/remarks
+Content-Type: application/json
+Authorization: Bearer <token>  # 角色: organizer/security/cardmaker
+
+{
+  "id_card": "310101199001011234",
+  "content": "需重点关注",
+  "certificate_no": "EXPO-20260608-0001"
+}
+
+# Response (200 OK)
+{
+  "code": 0,
+  "message": "备注添加成功",
+  "data": {
+    "id": 5,
+    "id_card": "310101199001011234",
+    "certificate_no": "EXPO-20260608-0001",
+    "content": "需重点关注",
+    "created_at": "2026-06-08T14:35:00.000Z"
+  }
+}
+
+# Response (400 Bad Request - 重复备注)
+{
+  "code": 60001,
+  "message": "同一证件今日已存在相同备注",
+  "timestamp": "2026-06-08T14:36:00.000Z"
+}
+```
+
+### 9.3 批量导入备注
+```bash
+# Request
+POST /api/remarks/import
+Content-Type: application/json
+Authorization: Bearer <organizer_token>
+
+{
+  "remarks": [
+    {
+      "id_card": "310101199001011234",
+      "certificate_no": "EXPO-20260608-0001",
+      "content": "访客张三有多次异常入场记录，需重点关注",
+      "operator_name": "系统管理员"
+    },
+    {
+      "id_card": "310101199001011235",
+      "content": "VIP客户，入场时需引导至VIP休息区",
+      "operator_name": "主办方"
+    }
+  ]
+}
+
+# Response (200 OK)
+{
+  "code": 0,
+  "message": "导入完成: 2 成功, 0 跳过, 0 失败",
+  "data": {
+    "success": 2,
+    "skipped": 0,
+    "errors": 0,
+    "results": [
+      {"status": "success", "id_card": "310101199001011234", "remark_id": 1},
+      {"status": "success", "id_card": "310101199001011235", "remark_id": 2}
+    ]
+  }
+}
+```
+
+### 9.4 CSV 文件格式
+文件位置: `sample_remarks.csv`
+```csv
+id_card,certificate_no,content,operator_name
+310101199001011234,EXPO-20260608-0001,访客张三有多次异常入场记录，需重点关注,系统管理员
+310101199001011235,,VIP客户，入场时需引导至VIP休息区,主办方
+310101199001011236,,该人员申请材料不完整，需补交身份证复印件,制证员
+310101199001011237,,展商A公司工作人员，已现场核实身份,安保
+```
+
+**必需列**: `id_card`, `content`
+**可选列**: `certificate_no`, `operator_name`
+
+---
+
+## 10. 边界场景错误示例
 
 ### 9.1 重复身份证申请
 ```bash

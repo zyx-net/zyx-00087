@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "name": "2024国际智能制造博览会",
   "venue": "上海国家会展中心",
   "timeSlots": [
@@ -42,6 +42,14 @@
       "startTime": "09:00",
       "endTime": "15:00",
       "description": "闭幕及撤展"
+    },
+    {
+      "id": "SLOT-TODAY",
+      "name": "测试日全天",
+      "date": "2026-06-08",
+      "startTime": "00:00",
+      "endTime": "23:59",
+      "description": "测试用有效时段"
     }
   ]
 }
