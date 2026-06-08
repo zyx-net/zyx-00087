@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "zones": [
+    {
+      "id": "ZONE-A",
+      "name": "A区-智能制造馆",
+      "allowedRoles": ["organizer", "exhibitor", "visitor", "security", "cardmaker"],
+      "description": "主展区，所有持证人员可进入"
+    },
+    {
+      "id": "ZONE-B",
+      "name": "B区-高新技术馆",
+      "allowedRoles": ["organizer", "exhibitor", "visitor", "security", "cardmaker"],
+      "description": "技术展区"
+    },
+    {
+      "id": "ZONE-C",
+      "name": "C区-论坛会议区",
+      "allowedRoles": ["organizer", "exhibitor", "security"],
+      "description": "论坛区，仅限主办方、展商、安保可进入"
+    },
+    {
+      "id": "ZONE-D",
+      "name": "D区-制证中心",
+      "allowedRoles": ["organizer", "cardmaker", "security"],
+      "description": "制证中心，仅限制证员、主办方、安保可进入"
+    },
+    {
+      "id": "ZONE-VIP",
+      "name": "VIP休息区",
+      "allowedRoles": ["organizer"],
+      "description": "VIP区，仅限主办方可进入"
+    },
+    {
+      "id": "ZONE-BACK",
+      "name": "后台办公区",
+      "allowedRoles": ["organizer", "security"],
+      "description": "后台办公区，仅限主办方和安保"
+    }
+  ],
+  "exhibitorZoneMapping": {
+    "EXHIBITOR-001": ["ZONE-A"],
+    "EXHIBITOR-002": ["ZONE-A", "ZONE-B"],
+    "EXHIBITOR-003": ["ZONE-B"]
+  }
+}

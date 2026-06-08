@@ -1,0 +1,19 @@
+{
+  "name": "expo-certificate-system",
+  "version": "1.0.0",
+  "description": "展会证件全生命周期管理系统",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "init": "node scripts/init.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.7",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "joi": "^17.12.2",
+    "csv-writer": "^1.6.0"
+  }
+}

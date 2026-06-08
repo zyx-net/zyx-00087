@@ -1,0 +1,7 @@
+{
+  "port": 3000,
+  "jwtSecret": "expo-certificate-system-secret-key-2024",
+  "tokenExpiresIn": "24h",
+  "dbPath": "./data/expo.db",
+  "exportPath": "./exports"
+}

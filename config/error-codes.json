@@ -1,0 +1,22 @@
+{
+  "SUCCESS": { "code": 0, "message": "操作成功", "httpStatus": 200 },
+  "PARAM_MISSING": { "code": 10001, "message": "缺少必填参数", "httpStatus": 400 },
+  "PARAM_INVALID": { "code": 10002, "message": "参数格式错误", "httpStatus": 400 },
+  "ID_CARD_DUPLICATE": { "code": 10003, "message": "该身份证号已存在有效证件", "httpStatus": 400 },
+  "CERT_NOT_FOUND": { "code": 20001, "message": "证件不存在", "httpStatus": 404 },
+  "CERT_FROZEN": { "code": 20002, "message": "证件已被冻结，禁止入场", "httpStatus": 403 },
+  "CERT_LOST": { "code": 20003, "message": "证件已挂失", "httpStatus": 403 },
+  "CERT_EXPIRED": { "code": 20004, "message": "证件已过期", "httpStatus": 403 },
+  "CERT_STATUS_INVALID": { "code": 20005, "message": "证件状态无效", "httpStatus": 400 },
+  "CERT_ALREADY_CHECKED_IN": { "code": 20006, "message": "证件已入场，请勿重复刷入", "httpStatus": 400 },
+  "CERT_NOT_CHECKED_IN": { "code": 20007, "message": "证件未入场，无法执行离场", "httpStatus": 400 },
+  "APPLICATION_NOT_FOUND": { "code": 30001, "message": "申请记录不存在", "httpStatus": 404 },
+  "APPLICATION_STATUS_INVALID": { "code": 30002, "message": "申请状态不允许此操作", "httpStatus": 400 },
+  "AUTH_UNAUTHORIZED": { "code": 40001, "message": "未授权访问", "httpStatus": 401 },
+  "AUTH_TOKEN_INVALID": { "code": 40002, "message": "Token无效或已过期", "httpStatus": 401 },
+  "AUTH_PERMISSION_DENIED": { "code": 40003, "message": "权限不足", "httpStatus": 403 },
+  "AUTH_EXHIBITOR_UNAUTHORIZED": { "code": 40004, "message": "展商越权审批非本公司申请", "httpStatus": 403 },
+  "ZONE_ACCESS_DENIED": { "code": 50001, "message": "无权进入该区域", "httpStatus": 403 },
+  "TIME_SLOT_INVALID": { "code": 50002, "message": "不在有效入场时段", "httpStatus": 403 },
+  "INTERNAL_ERROR": { "code": 99999, "message": "服务器内部错误", "httpStatus": 500 }
+}

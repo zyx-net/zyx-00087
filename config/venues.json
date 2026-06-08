@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "2024国际智能制造博览会",
+  "venue": "上海国家会展中心",
+  "timeSlots": [
+    {
+      "id": "SLOT-001",
+      "name": "开幕日上午",
+      "date": "2024-06-15",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "description": "开幕及专业观众日"
+    },
+    {
+      "id": "SLOT-002",
+      "name": "开幕日下午",
+      "date": "2024-06-15",
+      "startTime": "13:00",
+      "endTime": "18:00",
+      "description": "专业观众日"
+    },
+    {
+      "id": "SLOT-003",
+      "name": "公众日上午",
+      "date": "2024-06-16",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "description": "公众开放日"
+    },
+    {
+      "id": "SLOT-004",
+      "name": "公众日下午",
+      "date": "2024-06-16",
+      "startTime": "13:00",
+      "endTime": "18:00",
+      "description": "公众开放日"
+    },
+    {
+      "id": "SLOT-005",
+      "name": "闭幕日",
+      "date": "2024-06-17",
+      "startTime": "09:00",
+      "endTime": "15:00",
+      "description": "闭幕及撤展"
+    }
+  ]
+}
